@@ -16,3 +16,13 @@ export interface GameMap {
     readonly rows: number
     readonly tiles: ReadonlyMap<string, HexTile>
 }
+
+export interface Player {
+    readonly id: string
+    position: HexCoord
+}
+
+export interface GameState {
+    map: GameMap
+    player: Player
+}
