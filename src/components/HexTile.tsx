@@ -22,7 +22,20 @@ function hexPoints(cx: number, cy: number, size: number): string {
     }).join(" ")
 }
 
-export function HexTile({ tile, isSelected, isPlayer, onClick }: HexTileProps) {
+interface HexTileProps {
+    tile: HexTileType
+    isSelected: boolean
+    isPlayer: boolean
+    isHovered: boolean
+    isReachable: boolean
+    onClick: () => void
+    onMouseEnter: () => void
+    onMouseLeave: () => void
+}
+
+export function HexTile({
+                            tile, isPlayer, isHovered, isReachable, onClick, onMouseEnter, onMouseLeave
+                        }: HexTileProps) {
     const { col, row } = tile.coord
     const size = MAP_CONFIG.HEX_SIZE
     const cx = col * size * 1.732 + (row % 2) * size * 0.866
@@ -39,13 +52,23 @@ export function HexTile({ tile, isSelected, isPlayer, onClick }: HexTileProps) {
         )
     }
 
+    const strokeColor = isHovered ? "#fff" : isReachable ? "#4a9" : "#111"
+    const strokeWidth = isHovered || isReachable ? 2 : 1
+    const fillOpacity = isReachable && !isPlayer ? 0.85 : 1
+
     return (
-        <g onClick={onClick} style={{ cursor: "pointer" }}>
+        <g
+            onClick={onClick}
+            onMouseEnter={onMouseEnter}
+            onMouseLeave={onMouseLeave}
+            style={{ cursor: isReachable ? "pointer" : "default" }}
+        >
             <polygon
                 points={hexPoints(cx, cy, size - 2)}
                 fill={TERRAIN_COLORS[tile.terrain]}
-                stroke={isSelected ? "#fff" : "#111"}
-                strokeWidth={isSelected ? 2 : 1}
+                fillOpacity={fillOpacity}
+                stroke={strokeColor}
+                strokeWidth={strokeWidth}
             />
             {isPlayer && (
                 <circle cx={cx} cy={cy} r={size * 0.3} fill="#f0c040" stroke="#000" strokeWidth={1} />
